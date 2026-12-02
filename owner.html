@@ -221,7 +221,7 @@ td {
   }
 }
 </style>
-</head>
+<style id="shiho-common-r1">.content{padding:14px clamp(12px,2vw,24px) 60px;max-width:none;min-width:0}.section-head{margin-bottom:12px}.section-head h1{font-size:clamp(23px,2.3vw,31px)}.metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.metric{min-height:104px;padding:12px;cursor:pointer}.metric strong{margin-top:5px;line-height:1.15}.metric:focus-visible{outline:3px solid #a17b35}.metric:hover{border-color:#a17b35}.sc-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.sc-bar button[aria-pressed=true]{background:#1f3046;color:white}.sc-scroll{overflow:auto}.sc-grid{display:grid;grid-template-columns:repeat(7,minmax(102px,1fr));min-width:714px;gap:4px}.sc-grid[data-mode=day]{grid-template-columns:1fr;min-width:0}.sc-cell{min-height:100px;padding:7px;border:1px solid #ddd7ca;border-radius:8px;background:white;overflow-wrap:anywhere}.sc-cell>small{display:block;color:#657181}.sc-today{border:2px solid #a17b35}.sc-event{display:block;width:100%;text-align:left;border:0;border-radius:5px;padding:6px;background:#eaf1f7;color:#132238;margin:4px 0;font-size:13px}.sc-empty{font-size:12px;color:#657181}.sc-note{font-size:13px;color:#657181;margin:0 0 10px}.sc-guide{margin-top:12px;border-top:1px solid #ffffff40}.sc-demo-label{padding:8px;background:#e9f5ec;color:#24513b;font-weight:700;font-size:13px}.sc-back{margin-bottom:9px}.sc-back[hidden]{display:none!important}@media(max-width:820px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{min-height:95px}.content{padding:12px}.section-head h1{font-size:23px}}@media print{header,aside,.sc-bar,.sc-back,.sc-note{display:none!important}.app.show{display:block!important}.content{padding:0!important}.sc-grid{min-width:0;grid-template-columns:repeat(7,minmax(0,1fr))}.sc-grid[data-mode=day]{grid-template-columns:1fr}.sc-cell{min-height:55px}.sc-event{font-size:10px}}</style></head>
 <body>
 
 <header>
@@ -269,16 +269,16 @@ td {
     <button class="nav-btn" data-target="inquiries"><span class="nav-icon">相</span><span>相談受付</span><span class="nav-count" id="nav-inquiry">0</span></button>
     <button class="nav-btn" data-target="clients"><span class="nav-icon">顧</span><span>顧客</span><span></span></button>
     <button class="nav-btn" data-target="cases"><span class="nav-icon">案</span><span>案件</span><span class="nav-count" id="nav-case">0</span></button>
-    <button class="nav-btn" data-target="appointments"><span class="nav-icon">予</span><span>予約・予定</span><span></span></button>
+    <button class="nav-btn" data-target="calendar"><span class="nav-icon">暦</span><span>相談カレンダー</span><span></span></button><button class="nav-btn" data-target="appointments"><span class="nav-icon">予</span><span>予約・予定</span><span></span></button>
     <button class="nav-btn" data-target="line"><span class="nav-icon">L</span><span>LINE連携承認</span><span class="nav-count" id="nav-line">0</span></button>
     <button class="nav-btn" data-target="staff"><span class="nav-icon">担</span><span>スタッフ</span><span></span></button>
     <button class="nav-btn" data-target="settings"><span class="nav-icon">設</span><span>事務所設定</span><span></span></button>
-  </nav>
+  <button class="nav-btn sc-guide" data-target="guide"><span class="nav-icon">案</span><span>操作ガイド</span><span></span></button></nav>
 </aside>
 <div class="overlay" id="overlay"></div>
 
 <div class="content">
-<section class="section active" data-section="dashboard">
+<button type="button" class="secondary sc-back" id="sc-back" hidden>← ダッシュボードへ戻る</button><section class="section active" data-section="dashboard">
   <div class="section-head">
     <div><p class="eyebrow">OWNER DASHBOARD</p><h1>今日の確認事項</h1><p id="today-label">—</p></div>
     <div class="section-actions">
@@ -338,7 +338,7 @@ td {
   <div class="table-wrap"><table><thead><tr><th>案件</th><th>顧客</th><th>被相続人</th><th>状態</th><th>優先度</th><th>次の対応</th><th>書類待ち</th><th>期限30日</th><th>操作</th></tr></thead><tbody id="case-body"></tbody></table></div>
 </section>
 
-<section class="section" data-section="appointments">
+<section class="section" data-section="calendar"><div class="section-head"><div><p class="eyebrow">CALENDAR</p><h1>相談カレンダー</h1><p>来所・電話・オンライン・書類受渡し</p></div></div><div class="panel"><div class="panel-body"><div class="sc-bar"><button type="button" class="secondary" data-sc-mode="day">日</button><button type="button" class="secondary" data-sc-mode="week">週</button><button type="button" class="secondary" data-sc-mode="month">月</button><button type="button" class="secondary" id="sc-prev">前へ</button><button type="button" class="secondary" id="sc-today">今日</button><button type="button" class="secondary" id="sc-next">次へ</button><input type="date" class="control" id="sc-date" aria-label="表示日"><strong id="sc-period"></strong><button type="button" class="secondary" id="sc-print">印刷</button></div><p class="sc-note">取得済みの予約・予定を表示します。予定を押すとその日の予約一覧へ移動します。</p><div class="sc-scroll"><div id="sc-grid" class="sc-grid"></div></div></div></div></section><section class="section" data-section="guide"><div class="section-head"><div><h1>操作ガイド</h1></div></div><div class="panel"><div class="panel-body"><h2>日々の確認</h2><p>ダッシュボードのカードを押すと関連一覧へ移動します。書類・期限・タスクの件数は関連案件の行数と異なる場合があります。案件詳細から必要書類、相続関係者、不動産、申請・補正、期限・タスクを確認してください。</p><p>相談カレンダーは日・週・月を切り替え、予定を押して予約一覧へ進みます。</p><p>LINE連携は事務所承認制です。法的期限・相続人・相続分はシステムで確定せず、権限のある司法書士が確認します。</p></div></div></section><section class="section" data-section="appointments">
   <div class="section-head"><div><p class="eyebrow">APPOINTMENTS</p><h1>相談予約・次回予定</h1><p>来所、電話、オンライン、書類受渡しの予定です。</p></div></div>
   <div class="toolbar">
     <input class="control" id="appt-date" type="date">
@@ -462,6 +462,7 @@ function init(){
   "line-modal-close","line-summary","line-reason","line-message","line-cancel","line-reject","line-approve"
  ].forEach(id=>E[id.replaceAll("-","_")]=$(id));
  bind();
+ scBind();
  S.demo=window.DPRO_SHIHO.isDemoMode();
  if(S.demo){
   E.admin_code.value=window.DPRO_SHIHO_CONFIG.demo.adminCode;
@@ -550,7 +551,7 @@ async function loadInitial(){
  await Promise.all([loadStaff(),loadDashboard(),loadLineCount()]);
  setConnection("ok","管理者ログイン済み");
  const requested=new URLSearchParams(location.search).get("section");
- const allowed=["dashboard","inquiries","clients","cases","appointments","line","staff","settings"];
+ const allowed=["dashboard","inquiries","clients","cases","appointments","line","staff","settings","calendar","guide"];
  if(requested&&allowed.includes(requested)&&requested!==S.section){await showSection(requested)}
 }
 
@@ -754,10 +755,11 @@ async function runDemoPrepare(){
 
 async function showSection(name){
  S.section=name;
+ $("sc-back").hidden=name==="dashboard";
  document.querySelectorAll("[data-target]").forEach(b=>b.classList.toggle("active",b.dataset.target===name));
  document.querySelectorAll("[data-section]").forEach(s=>s.classList.toggle("active",s.dataset.section===name));
  closeMenu();scrollTo({top:0,behavior:"smooth"});
- const h={dashboard:loadDashboard,inquiries:loadInquiries,clients:loadClients,cases:loadCases,appointments:loadAppointments,line:loadLineLinks,staff:loadStaff,settings:loadSettings};
+ const h={dashboard:loadDashboard,inquiries:loadInquiries,clients:loadClients,cases:loadCases,appointments:loadAppointments,line:loadLineLinks,staff:loadStaff,settings:loadSettings,calendar:scLoad,guide:async()=>{}};
  try{await (h[name]||loadDashboard)()}catch{setConnection("error","取得エラー")}
 }
 async function refresh(){E.refresh_button.disabled=true;E.refresh_button.textContent="更新中";try{await showSection(S.section)}finally{E.refresh_button.disabled=false;E.refresh_button.textContent="更新"}}
@@ -801,6 +803,17 @@ function propertyLabel(v){return{land:"土地",building:"建物",condominium:"�
 function applicationLabel(v){return{inheritance_registration:"相続登記",heir_declaration_registration:"相続人申告登記",address_change_registration:"住所変更登記",name_change_registration:"氏名変更登記",legal_heir_information:"法定相続情報",mortgage_cancellation:"抵当権抹消",other_registration:"その他登記",other:"その他"}[v]||v||"申請"}
 function docBadge(v){const m={not_submitted:["未提出","warning"],partially_submitted:["一部提出","warning"],received:["受領済み","neutral"],reviewing:["確認中","neutral"],insufficient:["不足あり","danger"],replacement_requested:["差し替え","danger"],verified:["確認完了","success"],original_required:["原本必要","warning"],original_received:["原本受領","success"],returned:["返却済み","success"]};return m[v]||[v||"確認中","neutral"]}
 function appBadge(v){const m={not_prepared:["未準備","neutral"],preparing:["準備中","warning"],final_review:["最終確認","purple"],ready:["申請可能","success"],submitted:["申請済み","success"],receipt_registered:["受付登録済み","success"],correction:["補正中","warning"],withdrawn:["取下げ","danger"],completed:["完了","success"],rejected:["却下","danger"],on_hold:["保留","danger"]};return m[v]||[v||"確認中","neutral"]}
+let scDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date()),scMode='month',scRows=[];
+const scToday=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+const scAdd=(d,n)=>{let x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const scDay=x=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date(x));
+const scButton=(label,fn)=>{const b=document.createElement('button');b.type='button';b.className='small secondary';b.textContent=label;b.onclick=fn;return b};
+async function scLoad(){const r=await adminFetch(window.DPRO_SHIHO_CONFIG.api.endpoints.adminAppointments,{query:{}});scRows=arr(r.appointments);scRender()}
+function scRender(){const grid=$('sc-grid');grid.replaceChildren();let first=scDate,n=1;if(scMode==='week'){first=scAdd(scDate,-((new Date(scDate+'T12:00:00Z').getUTCDay()+6)%7));n=7}else if(scMode==='month'){let m=scDate.slice(0,7)+'-01';first=scAdd(m,-((new Date(m+'T12:00:00Z').getUTCDay()+6)%7));let next=new Date(m+'T12:00:00Z');next.setUTCMonth(next.getUTCMonth()+1);n=Math.ceil((Date.parse(next.toISOString().slice(0,10))-Date.parse(first))/86400000/7)*7}grid.dataset.mode=scMode;$('sc-date').value=scDate;$('sc-period').textContent=scMode==='month'?scDate.slice(0,7):first+(n>1?' ～ '+scAdd(first,n-1):'');document.querySelectorAll('[data-sc-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scMode===scMode)));for(let i=0;i<n;i++){let d=scAdd(first,i),cell=document.createElement('div');cell.className='sc-cell';if(d===scToday())cell.classList.add('sc-today');const h=document.createElement('strong');h.textContent=d.slice(5)+' '+['日','月','火','水','木','金','土'][new Date(d+'T12:00:00Z').getUTCDay()];cell.append(h);let rows=scRows.filter(x=>x.start_at&&!Number.isNaN(Date.parse(x.start_at))&&scDay(x.start_at)===d).sort((a,b)=>String(a.start_at).localeCompare(String(b.start_at)));const count=document.createElement('small');count.textContent=rows.length+'件';cell.append(count);for(const x of rows){let b=scButton(timeRange(x.start_at,x.end_at)+' '+(x.client?.full_name||'顧客')+'／'+label('appointment',x.status)[0],()=>scOpenDay(d));b.className='sc-event';cell.append(b)}if(!rows.length){const e=document.createElement('span');e.className='sc-empty';e.textContent='予定なし';cell.append(e)}grid.append(cell)}}
+async function scOpenDay(d){$('appt-date').value=d;$('appt-status').value='';await showSection('appointments')}
+function scShift(dir){if(scMode==='month'){let x=new Date(scDate.slice(0,7)+'-01T12:00:00Z');x.setUTCMonth(x.getUTCMonth()+dir);scDate=x.toISOString().slice(0,10)}else scDate=scAdd(scDate,dir*(scMode==='week'?7:1));scRender()}
+function scBind(){const targets={'m-new':['inquiries','inq-status','new'],'m-today':['appointments','appt-date',scToday()],'m-docs':['cases','case-status',''],'m-deadline':['cases','case-status',''],'m-correction':['cases','case-status','correction'],'m-case-due':['cases','case-status',''],'m-task':['cases','case-status',''],'m-line':['line','line-status','pending']};for(const [id,[target,filter,v]] of Object.entries(targets)){const e=$(id).closest('.metric');e.tabIndex=0;e.setAttribute('role','button');e.title=['m-docs','m-deadline','m-case-due','m-task'].includes(id)?'関連案件を確認（集計件数と案件行数は異なります）':'対象一覧を開く';const go=()=>{for(const f of ['inq-q','case-q','appt-date','appt-status','case-status','inq-status'])$(f).value='';$(filter).value=v;showSection(target)};e.addEventListener('click',go);e.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();go()}})}document.querySelectorAll('[data-sc-mode]').forEach(b=>b.onclick=()=>{scMode=b.dataset.scMode;scRender()});$('sc-prev').onclick=()=>scShift(-1);$('sc-next').onclick=()=>scShift(1);$('sc-today').onclick=()=>{scDate=scToday();scRender()};$('sc-date').onchange=()=>{if($('sc-date').value){scDate=$('sc-date').value;scRender()}};$('sc-print').onclick=()=>window.print();$('sc-back').onclick=()=>showSection('dashboard')}
+
 })();
 </script>
 </body>
