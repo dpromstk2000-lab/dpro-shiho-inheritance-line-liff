@@ -518,7 +518,7 @@ function bind(){
  E.line_approve.addEventListener("click",()=>processLine("approve"));
  E.line_reject.addEventListener("click",()=>processLine("reject"));
  E.line_modal.addEventListener("click",e=>{if(e.target===E.line_modal)closeLineModal()});
- document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeDrawer();closeInquiryModal();closeLineModal();closeMenu()}});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"){const support=document.getElementById("r13c-support"),tour=document.getElementById("r13c-tour");if(support?.open||(tour&&!tour.hidden))return;closeDrawer();closeInquiryModal();closeLineModal();closeMenu()}});
  window.addEventListener("resize",()=>{if(innerWidth>820)closeMenu()});
 }
 
@@ -830,7 +830,7 @@ const role="owner",isolated=false,entry=document.getElementById('r13c-entry');if
 const d=document.createElement('dialog');d.id='r13c-support';d.setAttribute('aria-labelledby','r13c-title');
 d.innerHTML='<div class="r13c-head"><button type="button" class="r13c-close">閉じる</button></div><h2 id="r13c-title">操作サポート</h2><p>目的に合わせてお選びください。</p><div class="r13c-grid"><a class="r13c-card blue" target="_blank" rel="noopener noreferrer"><strong>役割別操作ガイド</strong><span>調べる｜必要な業務の手順を確認</span><b>別タブで開く ↗</b></a><a class="r13c-card green" target="_blank" rel="noopener noreferrer"><strong>体験型チュートリアル</strong><span>覚える｜実際の画面で操作を学ぶ</span><small>対象：管理者PCの独立公開DEMO（架空データ・説明のみ）'+(role==='owner'?'':'／現在の役割とは異なります。')+'</small><b>'+(isolated?'この画面で開始':'別タブで開く ↗')+'</b></a><a class="r13c-card yellow" target="_blank" rel="noopener noreferrer"><strong>印刷用操作マニュアル</strong><span>印刷する｜かんたん操作・詳細操作</span><b>別タブで開く ↗</b></a></div>';
 const links=d.querySelectorAll('a');links[0].href='./shiho-r13c-guide.html?role='+role;links[1].href='./owner-demo.html?demo=1&r13c=tour';links[2].href='./shiho-r13c-print.html?role='+role;document.body.append(d);let prior=null;
-entry.addEventListener('click',()=>{if(d.open)return;prior=document.activeElement;d.showModal();});d.querySelector('button').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});d.addEventListener('close',()=>{if(prior?.isConnected)prior.focus({preventScroll:true})});links[0].addEventListener('click',()=>d.close());links[2].addEventListener('click',()=>d.close());if(!isolated){links[1].addEventListener('click',()=>d.close());return;}
+entry.addEventListener('click',()=>{if(d.open)return;prior=document.activeElement;d.showModal();});d.querySelector('button').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});const restoreSupportFocus=()=>{if(prior?.isConnected)prior.focus({preventScroll:true})};d.addEventListener('close',restoreSupportFocus);d.addEventListener('cancel',e=>{e.preventDefault();d.close();restoreSupportFocus()});links[0].addEventListener('click',()=>d.close());links[2].addEventListener('click',()=>d.close());if(!isolated){links[1].addEventListener('click',()=>d.close());return;}
 })();</script>
 </body>
 </html>
