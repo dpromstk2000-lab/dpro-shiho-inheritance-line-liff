@@ -28,7 +28,8 @@ jobs:
           python - <<'PYTHON'
           from playwright.sync_api import sync_playwright
           from pathlib import Path
-          import json,subprocess,fitz,threading,http.server
+          import json,subprocess,traceback,threading,http.server
+          import pymupdf as fitz
           from bs4 import BeautifulSoup
           p=Path.cwd(); root=p; q=Path('r13c-qa-evidence').resolve();q.mkdir(exist_ok=True)
           for f in p.iterdir():
@@ -47,7 +48,7 @@ jobs:
           log=[]
           def run(name,fn):
            try: fn();log.append([name,'PASS']);print(name,'PASS',flush=True)
-           except Exception as e: log.append([name,'FAIL',str(e)[:900]]);print(name,'FAIL',str(e)[:500],flush=True)
+           except Exception as e: log.append([name,'FAIL',traceback.format_exc()]);print(name,'FAIL',traceback.format_exc(),flush=True)
           with sync_playwright() as w:
            b=w.chromium.launch(args=['--no-sandbox']);ctx=b.new_context(viewport={'width':1440,'height':900});blocked=[];errors=[]
            ctx.set_default_timeout(12000);
@@ -61,7 +62,8 @@ jobs:
            ctx.on('page',lambda pg:pg.on('pageerror',lambda e:errors.append(str(e))))
            def popup(width):
             pg=ctx.new_page();pg.set_viewport_size({'width':width,'height':900 if width>650 else 700});pg.goto(base+'owner-demo.html?demo=1');pg.locator('#admin-code').fill('1234');pg.locator('#login-button').click();pg.locator('#owner-app.show').wait_for()
-            if pg.locator('#menu-toggle').is_visible():pg.locator('#menu-toggle').click()
+            if pg.locator('#menu-toggle').is_visible():
+             pg.locator('#menu-toggle').click();pg.locator('#sidebar.open').wait_for(state='visible')
             assert pg.locator('#r13c-entry').count()==1;pg.locator('#r13c-entry').click();dlg=pg.locator('#r13c-support');assert dlg.is_visible();assert dlg.locator('.r13c-card').count()==3
             assert pg.locator('.r13c-grid').evaluate('(e)=>getComputedStyle(e).gridTemplateColumns.split(" ").length')==(3 if width>650 else 1)
             pg.screenshot(path=str(q/f'popup-{width}.png'));pg.keyboard.press('Escape');assert not dlg.is_visible();assert pg.locator('#r13c-entry').evaluate('(e)=>document.activeElement===e')
@@ -90,9 +92,9 @@ jobs:
            def docs(role):
             pg=ctx.new_page();pg.goto(base+'shiho-r13c-guide.html?role='+role);assert pg.locator('.roles [aria-pressed=true]').count()==1;n=pg.locator('.toc button').count();assert n>0
             for i in range(n):pg.locator('.toc button').nth(i).click();assert pg.locator('.detail h2').inner_text()
-            pg.set_viewport_size({'width':320,'height':700});pg.locator('.mobile-select').select_option(str(n-1));assert pg.evaluate('document.documentElement.scrollWidth <= innerWidth');pg.set_viewport_size({'width':1440,'height':900});pg.goto(base+'shiho-r13c-print.html?role='+role);pg.evaluate('window.calls=0; window.print=()=>window.calls++')
+            pg.set_viewport_size({'width':320,'height':700});pg.locator('.mobile-select').select_option(str(n-1));assert pg.evaluate('document.documentElement.scrollWidth <= innerWidth'),(role,'guide width',pg.evaluate('[document.documentElement.scrollWidth,innerWidth]'));pg.set_viewport_size({'width':1440,'height':900});pg.goto(base+'shiho-r13c-print.html?role='+role);pg.evaluate('() => { window.calls=0; window.print=()=>{window.calls++;}; }');assert pg.evaluate('window.calls')==0,'print spy initial state'
             for i,kind in enumerate(['quick','detail']):
-             pg.locator('.print-buttons button').nth(i).click();assert pg.evaluate('window.calls')==i+1;path=q/f'{role}-{kind}.pdf';pg.pdf(path=str(path),prefer_css_page_size=True,print_background=True);doc=fitz.open(path);assert len(doc)==1 if kind=='quick' else len(doc)>0,(role,kind,len(doc));assert all(abs(page.rect.width-595.28)<2 and abs(page.rect.height-841.89)<2 for page in doc);assert all(len(page.get_text())>30 for page in doc);print(role,kind,len(doc),'pages',flush=True);doc.close()
+             pg.locator('.print-buttons button').nth(i).click();assert pg.evaluate('window.calls')==i+1,(role,kind,'print invocation count',pg.evaluate('window.calls'));path=q/f'{role}-{kind}.pdf';pg.pdf(path=str(path),prefer_css_page_size=True,print_background=True);doc=fitz.open(path);assert len(doc)==1 if kind=='quick' else len(doc)>0,(role,kind,len(doc));assert all(abs(page.rect.width-595.28)<2 and abs(page.rect.height-841.89)<2 for page in doc);assert all(len(page.get_text())>30 for page in doc);print(role,kind,len(doc),'pages',flush=True);doc.close()
             pg.close()
            for role in ['owner','ipad','staff','member','intake','check']:run(f'{role} guide all topics + 2 print buttons and PDFs',lambda role=role:docs(role));[pg.close() for pg in ctx.pages]
            b.close()
