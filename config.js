@@ -321,7 +321,7 @@
       isDemoMode() ||
       new URLSearchParams(window.location.search).has("tutorial") ||
       tutorialStateExists;
-    if (tutorialRequested) {
+    if (tutorialRequested && !document.getElementById("r13c-entry")) {
       if (!document.querySelector('link[data-dpro-shiho-tutorial]')) {
         const tutorialCss = document.createElement("link");
         tutorialCss.rel = "stylesheet";

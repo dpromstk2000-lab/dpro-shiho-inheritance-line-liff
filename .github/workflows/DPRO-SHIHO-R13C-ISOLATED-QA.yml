@@ -1,0 +1,111 @@
+name: SHIHO R13C isolated browser QA
+on:
+  push:
+    branches: [shiho-r13c-qa]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-qa:
+    if: github.ref == 'refs/heads/shiho-r13c-qa'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install isolated browser and Japanese fonts
+        run: |
+          python -m pip install playwright pymupdf beautifulsoup4
+          python -m playwright install --with-deps chromium
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Run isolated QA (no external app requests)
+        run: |
+          mkdir -p r13c-qa-evidence
+          git rev-parse HEAD > r13c-qa-evidence/commit.txt
+          python - <<'PYTHON'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          import json,subprocess,traceback,threading,http.server
+          import pymupdf as fitz
+          from bs4 import BeautifulSoup
+          p=Path.cwd(); root=p; q=Path('r13c-qa-evidence').resolve();q.mkdir(exist_ok=True)
+          for f in p.iterdir():
+           if not f.is_file():continue
+           if f.suffix=='.js': subprocess.run(['node','--check',str(f)],check=True)
+           if f.suffix=='.html':
+            for s in BeautifulSoup(f.read_text(),'html.parser').find_all('script'):
+             if s.get('src') or s.get('type','') in ('application/json','application/ld+json'):continue
+             x=q/'syntax.js';x.write_text(s.get_text());subprocess.run(['node','--check',str(x)],check=True)
+          print('syntax pass',flush=True)
+          class Handler(http.server.SimpleHTTPRequestHandler):
+           def translate_path(self,path):
+            path=path.split('?')[0].split('#')[0].lstrip('/');return str(p/path if (p/path).is_file() else root/path)
+           def log_message(self,*a):pass
+          server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler);threading.Thread(target=server.serve_forever,daemon=True).start(); base='https://dpromstk2000-lab.github.io/dpro-shiho-inheritance-line-liff/'
+          log=[]
+          def run(name,fn):
+           try: fn();log.append([name,'PASS']);print(name,'PASS',flush=True)
+           except Exception as e: log.append([name,'FAIL',traceback.format_exc()]);print(name,'FAIL',traceback.format_exc(),flush=True)
+          with sync_playwright() as w:
+           b=w.chromium.launch(args=['--no-sandbox']);ctx=b.new_context(viewport={'width':1440,'height':900});blocked=[];errors=[]
+           ctx.set_default_timeout(12000);
+           def route(r):
+            url=r.request.url
+            if url.startswith(base) and r.request.method=='GET':
+             name=url[len(base):].split('?')[0];f=p/name if (p/name).is_file() else root/name
+             if f.is_file():return r.fulfill(path=str(f),content_type={'html':'text/html; charset=utf-8','js':'text/javascript; charset=utf-8','css':'text/css; charset=utf-8'}.get(f.suffix[1:],'application/octet-stream'))
+            blocked.append([r.request.method,url.split('?')[0]]);r.abort()
+           ctx.route('**/*',route)
+           ctx.on('page',lambda pg:pg.on('pageerror',lambda e:errors.append(str(e))))
+           def popup(width):
+            pg=ctx.new_page();pg.set_viewport_size({'width':width,'height':900 if width>650 else 700});pg.goto(base+'owner-demo.html?demo=1');pg.locator('#admin-code').fill('1234');pg.locator('#login-button').click();pg.locator('#owner-app.show').wait_for()
+            if pg.locator('#menu-toggle').is_visible():
+             pg.locator('#menu-toggle').click();pg.locator('#sidebar.open').wait_for(state='visible')
+            assert pg.locator('#r13c-entry').count()==1;pg.locator('#r13c-entry').click();dlg=pg.locator('#r13c-support');assert dlg.is_visible();assert dlg.locator('.r13c-card').count()==3
+            assert pg.locator('.r13c-grid').evaluate('(e)=>getComputedStyle(e).gridTemplateColumns.split(" ").length')==(3 if width>650 else 1)
+            pg.screenshot(path=str(q/f'popup-{width}.png'));pg.keyboard.press('Escape');assert not dlg.is_visible();assert pg.locator('#r13c-entry').evaluate('(e)=>document.activeElement===e')
+            for color in ['blue','yellow']:
+             pg.locator('#r13c-entry').click()
+             with pg.expect_popup() as pop:dlg.locator('.'+color).click()
+             child=pop.value;child.wait_for_load_state();assert 'role=owner' in child.url;assert '管理者PC' in child.locator('.roles [aria-pressed=true]').inner_text();child.close()
+            before=pg.evaluate("sessionStorage.getItem('dpro_shiho_isolated_r1_data')");blocked_before=len(blocked);pg.locator('#r13c-entry').click();dlg.locator('.green').click();pg.locator('#r13c-tour').wait_for();assert len(ctx.pages)==1
+            for i in range(9):
+             pg.wait_for_timeout(180);t=pg.locator('#r13c-tour');r=pg.locator('#r13c-ring');assert r.is_visible(),f'ring step {i}';x=t.bounding_box();y=r.bounding_box();assert x['x']>=0 and x['y']>=0 and x['x']+x['width']<=width+1 and x['y']+x['height']<=pg.viewport_size['height']+1,(i,x);assert x['x']+x['width']<=y['x']+3 or y['x']+y['width']<=x['x']+3 or x['y']+x['height']<=y['y']+3 or y['y']+y['height']<=x['y']+3,(i,x,y)
+             if i==0:pg.screenshot(path=str(q/f'tour-{width}.png'))
+             t.locator('[data-tour=next]').click()
+            assert not pg.locator('#r13c-tour').is_visible();assert pg.locator('[data-section=dashboard]').evaluate('(e)=>e.classList.contains("active")');assert pg.evaluate("sessionStorage.getItem('dpro_shiho_isolated_r1_data')")==before;assert len(blocked)==blocked_before;pg.close()
+           for width in [1440,768,390,320]:run(f'isolated owner popup+links+9 steps {width}',lambda width=width:popup(width));[pg.close() for pg in ctx.pages]
+           def role_ui(file,selector,klass,role):
+            pg=ctx.new_page();pg.goto(base+file);pg.evaluate("([s,c])=>{if(s)document.querySelector(s).classList.add(c)}",[selector,klass]);entry=pg.locator('#r13c-entry');assert entry.count()==1
+            if role=='owner' and not entry.is_visible():pg.evaluate("document.getElementById('sidebar').classList.add('open')")
+            entry.click();dlg=pg.locator('#r13c-support');assert dlg.is_visible()
+            for color,target in [('blue','shiho-r13c-guide.html?role='+role),('yellow','shiho-r13c-print.html?role='+role),('green','owner-demo.html?demo=1&r13c=tour')]:
+             if not dlg.is_visible():entry.click()
+             with pg.expect_popup() as pop:dlg.locator('.'+color).click()
+             child=pop.value;child.wait_for_load_state();assert target in child.url,(child.url,target);child.close()
+            pg.close()
+           for file,selector,klass,role in [('owner.html','#owner-app','show','owner'),('owner-ipad.html','#ipad-app','show','ipad'),('staff.html','#staff-app','show','staff'),('member.html','#dashboard','is-visible','member'),('index.html',None,None,'intake'),('system-check.html','#check-app','show','check')]:
+            run('isolated DOM fixture (not auth): '+role,lambda file=file,selector=selector,klass=klass,role=role:role_ui(file,selector,klass,role));[pg.close() for pg in ctx.pages]
+           def docs(role):
+            pg=ctx.new_page();pg.goto(base+'shiho-r13c-guide.html?role='+role);assert pg.locator('.roles [aria-pressed=true]').count()==1;n=pg.locator('.toc button').count();assert n>0
+            for i in range(n):pg.locator('.toc button').nth(i).click();assert pg.locator('.detail h2').inner_text()
+            pg.set_viewport_size({'width':320,'height':700});pg.locator('.mobile-select').select_option(str(n-1));assert pg.evaluate('document.documentElement.scrollWidth <= innerWidth'),(role,'guide width',pg.evaluate('[document.documentElement.scrollWidth,innerWidth]'));pg.set_viewport_size({'width':1440,'height':900});pg.goto(base+'shiho-r13c-print.html?role='+role);pg.evaluate('() => { window.calls=0; window.print=()=>{window.calls++;}; }');assert pg.evaluate('window.calls')==0,'print spy initial state'
+            for i,kind in enumerate(['quick','detail']):
+             pg.locator('.print-buttons button').nth(i).click();assert pg.evaluate('window.calls')==i+1,(role,kind,'print invocation count',pg.evaluate('window.calls'));path=q/f'{role}-{kind}.pdf';pg.pdf(path=str(path),prefer_css_page_size=True,print_background=True);doc=fitz.open(path);assert len(doc)==1 if kind=='quick' else len(doc)>0,(role,kind,len(doc));assert all(abs(page.rect.width-595.28)<2 and abs(page.rect.height-841.89)<2 for page in doc);assert all(len(page.get_text())>30 for page in doc);print(role,kind,len(doc),'pages',flush=True);doc.close()
+            pg.close()
+           for role in ['owner','ipad','staff','member','intake','check']:run(f'{role} guide all topics + 2 print buttons and PDFs',lambda role=role:docs(role));[pg.close() for pg in ctx.pages]
+           b.close()
+          (q/'results.json').write_text(json.dumps({'results':log,'blocked':blocked,'js_errors':errors},ensure_ascii=False,indent=2));print('blocked',len(blocked),'errors',errors,flush=True)
+          
+          if any(x[1]=="FAIL" for x in log):raise SystemExit(1)
+          PYTHON
+      - name: Upload QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shiho-r13c-isolated-evidence
+          path: r13c-qa-evidence/
+          if-no-files-found: warn
