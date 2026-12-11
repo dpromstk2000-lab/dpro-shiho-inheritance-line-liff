@@ -45,8 +45,7 @@ a{color:inherit}.page{width:min(1140px,calc(100% - 24px));margin:0 auto;padding:
 @media(max-width:760px){.hero{padding:25px 20px}.demo-info,.grid,.flow-grid{grid-template-columns:1fr}}
 @media(max-width:420px){.page{width:min(100% - 16px,1140px)}.card-actions{grid-template-columns:1fr}}
 </style>
-  <link rel="stylesheet" href="./tutorial.css?v=SHIHO-TUTORIAL-R3-RECOVERY3-20260827" data-dpro-shiho-tutorial-css>
-</head>
+<style>.dpro-tutorial-launcher{display:none!important}</style></head>
 <body>
 <main class="page">
 <section class="hero">
@@ -166,7 +165,7 @@ const CONFIG = {
         "期限管理"
       ],
       "note": "デモ管理コード1234。期限確定や相続人等の法的判断は権限を持つ司法書士が行います。",
-      "url": "https://dpromstk2000-lab.github.io/dpro-shiho-inheritance-line-liff/owner.html?demo=1",
+      "url": "https://dpromstk2000-lab.github.io/dpro-shiho-inheritance-line-liff/owner-demo.html?demo=1",
       "cta": "管理PCを開く",
       "officialUrl": "https://dpromstk2000-lab.github.io/dpro-line-systems-site/systems/shiho.html"
     }
@@ -227,6 +226,5 @@ document.getElementById("flowGrid").innerHTML = CONFIG.journey.map(x => `
   </div>
 `).join("");
 </script>
-  <script src="./tutorial.js?v=SHIHO-TUTORIAL-R3-RECOVERY3-20260827" data-dpro-shiho-tutorial-js></script>
-</body>
+<script>(()=>{const q=new URLSearchParams(location.search);if(["start","resume","replay"].includes(q.get("tutorial")))location.replace("./owner-demo.html?demo=1&r13c=tour")})();</script></body>
 </html>

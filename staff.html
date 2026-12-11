@@ -1236,6 +1236,12 @@ html {
   }
 }
 </style>
+<style id="shiho-r13c-style">
+/* SHIHO R13C left-only */
+#r13c-entry{font:inherit;font-size:13px;font-weight:800;color:#17477b;background:#f3f8ff;border:1px solid #b5cde5;border-radius:10px;padding:10px 8px;min-height:42px;cursor:pointer;line-height:1.25;white-space:normal;overflow-wrap:anywhere;text-align:center;max-width:100%}#sidebar #r13c-entry{display:block;width:100%;text-align:left;margin-top:10px;padding:12px}nav.bottom-nav,nav.member-nav,nav.tabbar{grid-template-columns:repeat(5,minmax(0,1fr))}nav.bottom-nav #r13c-entry,nav.member-nav #r13c-entry,nav.tabbar #r13c-entry{font-size:11px;padding:6px 2px} .dpro-tutorial-launcher{display:none!important}
+#r13c-support{box-sizing:border-box;border:0;border-radius:16px;padding:18px;width:min(760px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;color:#20354a;background:#fff;box-shadow:0 16px 64px #0005;font:15px/1.5 system-ui,sans-serif}#r13c-support::backdrop{background:#0008}#r13c-support h2{margin:0 0 5px;font-size:20px;color:#20354a}#r13c-support p{margin:0 0 12px}#r13c-support .r13c-head{display:flex;justify-content:flex-end;margin-bottom:4px}#r13c-support .r13c-close{border:1px solid #b6c7bd;border-radius:8px;background:white;color:#20354a;padding:9px 15px;cursor:pointer;min-height:42px}#r13c-support .r13c-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#r13c-support .r13c-card{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;border:1px solid;border-radius:10px;padding:12px;min-width:0;text-decoration:none;font:inherit;line-height:1.45;cursor:pointer;overflow-wrap:anywhere}#r13c-support .r13c-card strong{font-size:15px}#r13c-support .r13c-card span{font-size:13px}#r13c-support .r13c-card small{font-size:12px}#r13c-support .r13c-card b{font-size:12px;display:block;border-top:1px solid currentColor;padding-top:8px;margin-top:auto;width:100%}#r13c-support .blue{color:#17477b;background:#f3f8ff;border-color:#b5cde5}#r13c-support .green{color:#174c3c;background:#f7fcf8;border-color:#b8d6c3}#r13c-support .yellow{color:#745016;background:#fffbf2;border-color:#e6cfaa}#r13c-support :focus-visible,#r13c-entry:focus-visible{outline:3px solid #397bca;outline-offset:2px}@media(max-width:650px){#r13c-support .r13c-grid{grid-template-columns:1fr}#r13c-support{padding:12px}#r13c-support .r13c-card{padding:10px;gap:3px}#r13c-support .r13c-card b{padding-top:4px}}
+#r13c-tour{position:fixed;z-index:10000;width:min(340px,calc(100vw - 16px));max-height:calc(100dvh - 16px);box-sizing:border-box;display:flex;flex-direction:column;background:white;color:#173347;border:2px solid #2a7657;border-radius:12px;box-shadow:0 8px 30px #0004;font:14px/1.45 system-ui,sans-serif;overflow:hidden}#r13c-tour[hidden],#r13c-ring[hidden]{display:none!important}#r13c-tour .drag{padding:9px 12px;background:#e7f5ee;cursor:move;touch-action:none;font-weight:800;flex-shrink:0}#r13c-tour .body{padding:10px 12px;overflow:auto;min-height:0}#r13c-tour h3{margin:0 0 5px;font-size:17px}#r13c-tour p{margin:0 0 5px}#r13c-tour .actions{display:flex;gap:5px;padding:8px;flex-shrink:0;flex-wrap:wrap}#r13c-tour button{flex:1;min-height:38px;border:1px solid #a1c3ad;border-radius:7px;background:#f7fcf8;color:#174c3c;font:inherit;cursor:pointer;padding:5px}#r13c-ring{position:fixed;z-index:9999;border:3px solid #24a36d;box-shadow:0 0 0 3px #fff9;pointer-events:none;border-radius:7px;box-sizing:border-box}@media(max-width:650px){#r13c-tour{max-height:min(53dvh,340px)}#r13c-tour .actions button{font-size:12px}}
+</style>
 </head>
 <body>
   <header class="topbar">
@@ -1478,7 +1484,7 @@ html {
           <span>他</span>
           <span>その他</span>
         </button>
-      </nav>
+      <button id="r13c-entry" type="button" aria-haspopup="dialog">操作サポート</button></nav>
     </section>
   </main>
 
@@ -3048,5 +3054,12 @@ html {
       }
     })();
   </script>
+<script id="shiho-r13c-script">(()=>{'use strict';
+const role="staff",isolated=false,entry=document.getElementById('r13c-entry');if(!entry)return;
+const d=document.createElement('dialog');d.id='r13c-support';d.setAttribute('aria-labelledby','r13c-title');
+d.innerHTML='<div class="r13c-head"><button type="button" class="r13c-close">閉じる</button></div><h2 id="r13c-title">操作サポート</h2><p>目的に合わせてお選びください。</p><div class="r13c-grid"><a class="r13c-card blue" target="_blank" rel="noopener noreferrer"><strong>役割別操作ガイド</strong><span>調べる｜必要な業務の手順を確認</span><b>別タブで開く ↗</b></a><a class="r13c-card green" target="_blank" rel="noopener noreferrer"><strong>体験型チュートリアル</strong><span>覚える｜実際の画面で操作を学ぶ</span><small>対象：管理者PCの独立公開DEMO（架空データ・説明のみ）'+(role==='owner'?'':'／現在の役割とは異なります。')+'</small><b>'+(isolated?'この画面で開始':'別タブで開く ↗')+'</b></a><a class="r13c-card yellow" target="_blank" rel="noopener noreferrer"><strong>印刷用操作マニュアル</strong><span>印刷する｜かんたん操作・詳細操作</span><b>別タブで開く ↗</b></a></div>';
+const links=d.querySelectorAll('a');links[0].href='./shiho-r13c-guide.html?role='+role;links[1].href='./owner-demo.html?demo=1&r13c=tour';links[2].href='./shiho-r13c-print.html?role='+role;document.body.append(d);let prior=null;
+entry.addEventListener('click',()=>{if(d.open)return;prior=document.activeElement;d.showModal();});d.querySelector('button').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});d.addEventListener('close',()=>{if(prior?.isConnected)prior.focus({preventScroll:true})});links[0].addEventListener('click',()=>d.close());links[2].addEventListener('click',()=>d.close());if(!isolated){links[1].addEventListener('click',()=>d.close());return;}
+})();</script>
 </body>
 </html>
